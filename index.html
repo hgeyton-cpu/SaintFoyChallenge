@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saint Foy Challenge</title>
+<meta name="claude:search" content="Saint Foy Challenge: tick off every piste and bar at Sainte-Foy in four sections, with a weekly and season board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="menus.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top">Saint Foy <b>Challenge</b></a>
+  <nav aria-label="Sections">
+    <a href="#board">Board</a>
+    <a href="#mapTitle">Map</a>
+    <a href="#ticks">Ticks</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <h1>Saint Foy Challenge</h1>
+    <p class="lede">Tick off every piste and every bar at Sainte-Foy, one section at a time. The board shows who has skied the most.</p>
+    <p class="hero-stat"><span id="heroKm">0.0</span><small>km skied this season</small></p>
+    <div class="actions">
+      <a class="btn" href="#map">Open the map</a>
+      <button class="btn ghost" type="button" id="nameBtn">Set your name</button>
+    </div>
+    <p class="save-note" id="saveNote" aria-live="polite"></p>
+  </div>
+</section>
+
+<main>
+  <section class="progress" aria-labelledby="progressTitle">
+    <div class="sec-head">
+      <h2 id="progressTitle">Your progress</h2>
+      <div class="seg" role="group" aria-label="Which runs count">
+        <button type="button" data-mode="groomed" aria-pressed="true">Groomed only</button>
+        <button type="button" data-mode="all" aria-pressed="false">Include ungroomed</button>
+      </div>
+    </div>
+    <div class="gauges">
+      <figure class="gauge">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="50"/>
+          <circle class="fill" id="runsRing" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"/>
+        </svg>
+        <figcaption><b id="runsPct">0%</b><span id="runsCount">0 of 0 pistes</span></figcaption>
+      </figure>
+      <figure class="gauge dial">
+        <svg viewBox="0 0 240 140" aria-hidden="true">
+          <path class="track" d="M20 120 A100 100 0 0 1 220 120"/>
+          <path class="fill" id="kmArc" d="M20 120 A100 100 0 0 1 220 120"/>
+          <g id="needle" transform="translate(120 120) rotate(-90)">
+            <line x1="0" y1="0" x2="0" y2="-88"/>
+            <circle r="7"/>
+          </g>
+        </svg>
+        <figcaption><b id="kmNow">0.0 km</b><span id="kmMetres">0 m of 0 km</span></figcaption>
+      </figure>
+      <figure class="gauge">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="50"/>
+          <circle class="fill fill-gold" id="barsRing" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"/>
+        </svg>
+        <figcaption><b id="barsPct">0%</b><span id="barsCount">0 of 9 bars</span></figcaption>
+      </figure>
+    </div>
+    <p class="note" id="modeNote"></p>
+    <h3 class="sub-head">Four sections</h3>
+    <ul class="sections" id="sectionBars"></ul>
+  </section>
+
+  <section class="mapsec" id="map" aria-labelledby="mapTitle">
+    <div class="board lbcard" id="board" aria-labelledby="boardTitle">
+      <div class="sec-head">
+        <h2 id="boardTitle">Leaderboard</h2>
+        <div class="seg" role="group" aria-label="Board period">
+          <button type="button" data-scope="week" aria-pressed="true">This week</button>
+          <button type="button" data-scope="season" aria-pressed="false">Season</button>
+        </div>
+      </div>
+      <div class="lb-tools">
+        <div class="seg" role="group" aria-label="Rank by">
+          <button type="button" data-rank="km" aria-pressed="true">Km</button>
+          <button type="button" data-rank="runs" aria-pressed="false">Runs</button>
+        </div>
+        <select id="sectorSel" aria-label="Section">
+          <option value="all">All sections</option>
+          <option value="marquise">La Marquise</option>
+          <option value="arpettaz">L’Arpettaz</option>
+          <option value="aiguille">L’Aiguille</option>
+          <option value="grandplan">Grand Plan</option>
+        </select>
+      </div>
+      <p class="note" id="boardNote"></p>
+      <ol class="rows" id="boardRows"></ol>
+      <button class="btn ghost lb-more" type="button" id="boardMore" hidden>Show everyone</button>
+    </div>
+
+    <div class="sec-head">
+      <h2 id="mapTitle">The mountain</h2>
+      <p class="note">Tap a run for its card, with a tick and three dots. Tap a pin to tick a bar. Drag to move, pinch or scroll to zoom.</p>
+      <button class="btn ghost" type="button" id="selBtn" aria-pressed="false">Select several runs</button>
+    </div>
+    <div class="vp" id="vp">
+      <div class="stage" id="stage">
+        <canvas id="terrain" width="1600" height="1239"></canvas>
+        <svg id="overlay" viewBox="0 0 1600 1239" width="1600" height="1239" aria-label="Piste map"></svg>
+      </div>
+      <div class="zoom" role="group" aria-label="Map zoom">
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+        <button type="button" id="zout" aria-label="Zoom out">&minus;</button>
+        <button type="button" id="zfit" aria-label="Fit the whole mountain">Fit</button>
+      </div>
+    </div>
+    <div class="strip" id="strip" hidden>
+      <div class="runcard" id="runCard" hidden>
+        <div class="rc-text">
+          <p class="rc-name" id="rcName"></p>
+          <p class="rc-meta" id="rcMeta"></p>
+        </div>
+        <button class="check" id="rcCheck" type="button" aria-label="Mark done">&#10003;</button>
+        <button class="dots" id="rcDots" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options">&#8943;</button>
+        <button class="dots rc-close" id="rcClose" type="button" aria-label="Close this card">&times;</button>
+      </div>
+      <div class="picks" id="picksBar" hidden>
+        <p class="picks-text" id="picksText" aria-live="polite"></p>
+        <div class="picks-btns">
+          <button class="btn" type="button" data-pick="done">Mark done</button>
+          <button class="btn" type="button" data-pick="closed">Close piste</button>
+          <button class="btn" type="button" data-pick="open">Reopen</button>
+          <button class="btn ghost" type="button" data-pick="clear">Clear</button>
+        </div>
+      </div>
+    </div>
+    <ul class="legend">
+      <li><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#17b26a" stroke="#fff" stroke-width="1.6"/></svg>Green piste</li>
+      <li><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#2d7fe8" stroke="#fff" stroke-width="1.6"/></svg>Blue piste</li>
+      <li><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.5 14.5,8 8,14.5 1.5,8" fill="#e63b3b" stroke="#fff" stroke-width="1.6"/></svg>Red piste</li>
+      <li><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.5 14.5,8 8,14.5 1.5,8" fill="#15110f" stroke="#fff" stroke-width="1.6"/></svg>Black piste</li>
+      <li><i class="sw tan"></i>Ungroomed (Natur’) area</li>
+      <li><i class="sw done"></i>Done</li>
+      <li><i class="sw closed"></i>Closed</li>
+      <li><i class="sw pin"></i>Bar</li>
+    </ul>
+  </section>
+
+  <section class="ticks" id="ticks" aria-labelledby="ticksTitle">
+    <h2 id="ticksTitle">Ticks</h2>
+    <p class="note">The round tick marks a run done in one tap. The three dots close a piste or reopen it.</p>
+    <div id="sections"></div>
+    <h3>Bars</h3>
+    <ul class="plainlist" id="barRows"></ul>
+    <div class="actions reset">
+      <button class="btn ghost" type="button" id="resetBtn">Reset my ticks</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Positions are approximate. Lengths are estimates scaled to the resort’s published 43 km. Drink responsibly.</p>
+</footer>
+
+<div class="runmenu" id="runMenu" role="menu" aria-labelledby="rmTitle" hidden>
+  <p class="rm-title" id="rmTitle"></p>
+  <button type="button" role="menuitem" data-act="done">Mark done</button>
+  <button type="button" role="menuitem" data-act="closed">Close piste</button>
+  <button type="button" role="menuitem" data-act="open">Reopen piste</button>
+</div>
+
+<dialog id="nameDlg" aria-labelledby="nameTitle">
+  <form method="dialog" class="sheet-form" id="nameForm">
+    <h2 id="nameTitle">Your name on the board</h2>
+    <p class="sheet-meta">Up to 16 characters. Other skiers see it.</p>
+    <input id="nameInput" maxlength="16" autocomplete="nickname" aria-label="Your name">
+    <button class="btn" type="submit">Save name</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="sectors.js"></script>
+<script src="terrain.js"></script>
+<script src="mapview.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

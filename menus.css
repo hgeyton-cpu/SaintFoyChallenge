@@ -1,0 +1,146 @@
+/* Saint Foy Challenge v3: progress by section, the board's section filter, run rows, the three-dot menu,
+   the run card and pick bar under the map, and the phone layout. */
+[hidden] { display: none !important; }
+
+/* Progress: one bar per section */
+.sections { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.sections li { display: grid; grid-template-columns: 1.1fr 2fr auto; gap: 12px; align-items: center; font-weight: 800; }
+.sb-bar { height: 12px; border-radius: 999px; background: rgba(33, 14, 7, 0.12); overflow: hidden; }
+.sb-bar i { display: block; height: 100%; width: 0; background: var(--ember); border-radius: 999px; transition: width 0.4s ease; }
+.sb-count { font-size: 0.9rem; color: rgba(33, 14, 7, 0.75); white-space: nowrap; }
+.sub-head { font: 900 1.05rem/1.2 var(--ui); margin: 22px 0 0; }
+
+/* Board section filter: pills that wrap */
+.seg.wrap { display: flex; flex-wrap: wrap; gap: 8px; border: 0; border-radius: 0; overflow: visible; margin-top: 14px; }
+.seg.wrap button { border: 2px solid var(--night); border-radius: 999px; }
+.seg.wrap button[aria-pressed="true"] { background: var(--night); color: var(--snow); }
+
+/* The four sections in the ticks list */
+.sec { margin-top: 26px; }
+.sec-title { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.sec-title h3 { font: 400 1.6rem/1.1 var(--display); margin: 0; }
+.sec-title span { font-weight: 800; font-size: 0.92rem; color: rgba(33, 14, 7, 0.75); }
+.sec-lift { margin: 2px 0 4px; font-size: 0.85rem; font-weight: 700; color: rgba(33, 14, 7, 0.6); }
+.runlist, .plainlist { list-style: none; margin: 0; padding: 0; }
+
+/* One run: round tick, name, km, status, three dots */
+.run-row {
+  display: grid; grid-template-columns: 40px 1fr auto auto 40px; gap: 8px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+}
+.run-row .nm { display: flex; align-items: center; gap: 9px; font-weight: 800; min-width: 0; flex-wrap: nowrap; cursor: pointer; }
+.run-row .meta { font-weight: 700; font-size: 0.92rem; color: rgba(33, 14, 7, 0.7); white-space: nowrap; }
+.run-row.is-closed .nm { color: rgba(33, 14, 7, 0.55); text-decoration: line-through; text-decoration-thickness: 2px; }
+.run-row.skip .nm { opacity: 0.55; }
+
+/* The round tick: one tap marks a run done */
+.check {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid var(--night); background: #fff; color: var(--night);
+  font: 900 1.05rem/1 var(--ui); cursor: pointer; padding: 0;
+}
+.check:hover { background: var(--flare); }
+.check:active { transform: scale(0.92); }
+.is-done > .check, .runcard.is-done .check { background: var(--flare); }
+
+/* The three dots */
+.dots {
+  width: 40px; height: 40px; border-radius: 999px; border: 0;
+  background: transparent; color: var(--night); cursor: pointer;
+  font: 900 1.3rem/1 var(--ui); padding: 0;
+}
+.dots:hover, .dots[aria-expanded="true"] { background: rgba(33, 14, 7, 0.1); }
+
+/* The menu the three dots open */
+.runmenu {
+  position: fixed; z-index: 60; min-width: 220px;
+  background: #fff; color: var(--night);
+  border-radius: 16px; padding: 8px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  display: grid; gap: 2px;
+}
+.rm-title { margin: 4px 10px 6px; font: 400 1.2rem/1.1 var(--display); }
+.runmenu button {
+  text-align: left; border: 0; background: transparent; color: inherit;
+  font: 800 1rem/1.2 var(--ui); padding: 12px; border-radius: 10px; cursor: pointer;
+}
+.runmenu button:hover, .runmenu button:focus-visible { background: rgba(255, 91, 31, 0.14); outline: none; }
+.runmenu button:disabled { color: rgba(33, 14, 7, 0.35); background: transparent; cursor: default; }
+
+/* Under the map: the run card, or the pick bar while you select several runs. Nothing on the map is covered. */
+.strip { max-width: 1120px; margin: 12px auto 0; }
+.runcard {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--snow); color: var(--night);
+  border-radius: 18px; padding: 12px 12px 12px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.rc-text { flex: 1; min-width: 0; }
+.rc-name { margin: 0; font: 400 1.25rem/1.1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-meta { margin: 3px 0 0; font-size: 0.88rem; font-weight: 700; color: rgba(33, 14, 7, 0.75); }
+.runcard .check { width: 44px; height: 44px; }
+.runcard .dots { background: rgba(33, 14, 7, 0.08); }
+.rc-close { font-size: 1.3rem; }
+
+.picks {
+  display: grid; gap: 12px;
+  background: var(--snow); color: var(--night);
+  border-radius: 18px; padding: 14px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.picks-text { margin: 0; font-weight: 800; }
+.picks-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks-btns .btn { min-height: 42px; padding: 10px 16px; font-size: 0.95rem; background: var(--night); color: var(--snow); box-shadow: 0 5px 0 #000; }
+.picks-btns .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
+.picks-btns .btn.ghost { background: transparent; color: var(--night); box-shadow: inset 0 0 0 3px var(--night); }
+.picks-btns .btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+/* Map runs: the card's run gets a wider halo, and a run picked for a group action goes orange */
+.run.focus .halo { stroke: var(--snow); stroke-opacity: 1; stroke-width: calc(16px / var(--k)); }
+.run.focus.done .halo { stroke: var(--flare); stroke-width: calc(16px / var(--k)); }
+.run.picked .halo { stroke: var(--ember); stroke-opacity: 1; stroke-width: calc(13px / var(--k)); }
+
+/* The select button while it is on */
+#selBtn[aria-pressed="true"] { background: var(--flare); color: var(--night); box-shadow: 0 5px 0 #000; }
+
+/* Bars: a long type wraps instead of pushing the tick off the edge */
+.tick-row { min-width: 0; }
+.tick-row .nm { min-width: 0; }
+.tick-row .meta { white-space: normal; text-align: right; }
+
+@media (max-width: 640px) {
+  .run-row { grid-template-columns: 36px 1fr auto 36px; }
+  .run-row .chip { display: none; }
+  .check, .dots { width: 36px; height: 36px; }
+  .sections li { grid-template-columns: 1fr 1.6fr auto; }
+  /* On a phone the zoom buttons sit in a row along the top of the map */
+  .zoom { top: 10px; right: 10px; bottom: auto; flex-direction: row; gap: 6px; }
+  .zoom button { width: 40px; height: 40px; }
+  /* Bars: the type sits on its own line under the name */
+  .tick-row { flex-wrap: wrap; row-gap: 4px; }
+  .tick-row .nm { flex: 1 1 0; }
+  .tick-row .chip { order: 2; }
+  .tick-row .meta { order: 3; flex: 1 1 100%; text-align: left; }
+}
+
+/* v5: the leaderboard is a cream card at the top of the map section */
+[id] { scroll-margin-top: 64px; }
+.mapsec .lbcard {
+  background: var(--snow); color: var(--night);
+  border-radius: 22px; padding: 18px 18px 16px;
+  max-width: 1120px; margin: 0 auto 30px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+.mapsec .lbcard .sec-head h2 { color: var(--night); font-size: clamp(1.9rem, 6vw, 2.5rem); }
+.mapsec .lbcard .note { color: rgba(33, 14, 7, 0.72); margin-top: 8px; }
+.lb-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 2px; }
+.lb-tools select {
+  font: 800 0.95rem/1 var(--ui); color: var(--night);
+  padding: 11px 16px; border: 2px solid var(--night); border-radius: 999px; background: #fff;
+}
+.lbcard .rows li { grid-template-columns: 40px 1fr auto; }
+.lbcard .rows li.gap { border-top: 2px dashed var(--line); }
+.lbcard .rows .val { display: grid; justify-items: end; text-align: right; }
+.lbcard .rows .val b { font: 400 1.35rem/1 var(--display); }
+.lbcard .rows .val small { font-size: 0.82rem; font-weight: 700; color: rgba(33, 14, 7, 0.7); margin-top: 3px; }
+.lb-more { width: 100%; margin-top: 14px; color: var(--night); }
